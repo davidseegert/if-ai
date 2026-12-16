@@ -1,0 +1,62 @@
+' ai.if — Shared user/host AI configuration for if-lang and if-ai
+' Place this file next to your if executable (or at ~/.config/if/ai.if).
+' Never place this file or API keys inside a game's data/ folder.
+'
+' Naming convention:
+'   $ _name   -> Host settings read by if-cli / if-server / if-mud-server
+'   $ name    -> Sidecar-specific settings read by if-ai (ignored by if)
+
+' --- Host settings (read by if) ---
+' Mode: "off" (default) | "fallback" (only on parser miss) | "always" (AI first)
+$ _mode "fallback"
+$ _timeout 5000
+' $ _bin "./if-ai"
+
+' --- Sidecar settings (read by if-ai) ---
+' Supported providers:
+'   "openai"    - OpenAI, OpenRouter, Ollama, llama.cpp, Groq, any OpenAI-compatible API
+'   "anthropic" - Anthropic Messages API
+'   "replicate" - Replicate Predictions API
+'   "decisions" - OpenRouter Decisions API / TypeSafe Jev System One API
+
+' Example 1: Local Ollama (default, no API key required)
+$ provider "openai"
+$ url "http://127.0.0.1:11434/v1/chat/completions"
+$ model "llama3.2"
+
+' Example 2: OpenRouter
+' $ provider "openai"
+' $ url "https://openrouter.ai/api/v1/chat/completions"
+' $ model "google/gemini-2.5-flash"
+' $ api_key_env "OPENROUTER_API_KEY"
+' $ api_key "sk-..."
+
+' Example 3: OpenAI
+' $ provider "openai"
+' $ url "https://api.openai.com/v1/chat/completions"
+' $ model "gpt-4o-mini"
+' $ api_key_env "OPENAI_API_KEY"
+
+' Example 4: Anthropic
+' $ provider "anthropic"
+' $ url "https://api.anthropic.com/v1/messages"
+' $ model "claude-haiku-4-5-20251001"
+' $ api_key_env "ANTHROPIC_API_KEY"
+
+' Example 5: Replicate
+' $ provider "replicate"
+' $ url "https://api.replicate.com/v1/models/meta/meta-llama-3-8b-instruct/predictions"
+' $ api_key_env "REPLICATE_API_TOKEN"
+
+' Example 6: Jev / Decision Models via OpenRouter Decisions API (or official TypeSafe endpoint)
+' $ provider "decisions"
+' $ url "https://openrouter.ai/api/alpha/decisions"
+' $ model "typesafe/jev-1.13"
+' $ api_key_env "OPENROUTER_API_KEY"
+' $ min_confidence 0.70
+
+' Optional model-specific system prompt override (supports multi-line | raw blocks):
+' $ system_prompt
+'     | You are a strict command resolver for an interactive fiction game.
+'     | Map PLAYER INPUT to exactly ONE matching entry from CATALOG, or NONE.
+'     | Reply with ONLY the resolved command line.

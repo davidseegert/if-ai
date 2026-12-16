@@ -1,0 +1,6 @@
+._*
+.DS_Store
+/if-ai
+if-ai.exe
+*.test
+*.out
