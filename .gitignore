@@ -4,3 +4,4 @@
 if-ai.exe
 *.test
 *.out
+dist/

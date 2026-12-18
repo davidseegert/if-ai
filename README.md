@@ -55,3 +55,15 @@ $ model "llama3.2"
 - **`stdin`:** UTF-8 `.if`-style 4-space indented blocks (`input:`, `catalog:`, optional `room:`, `reason:`, `context:`, `prompt:`), closed at `EOF`.
 - **`stdout`:** single-line `.if` command (e.g. `@merchant!sell 3 apple for 50`) or empty / `NONE` for no match.
 - **Exit codes:** `0` ok/no-match, `1` internal error, `2` bad request / unsupported protocol, `3` config/credentials error, `4` provider error, `5` timeout (`stderr` carries human-readable diagnostics).
+
+## Ecosystem
+
+| Repository | Description |
+| :--- | :--- |
+| [**if-lang**](https://github.com/davidseegert/if-lang) | Core Interactive Fiction (`.if`) engine, compilers (C, JS, Z-code, Glulx, WASM), CLI/Web/MUD servers, linter, and LSP |
+| [**if-demos**](https://github.com/davidseegert/if-demos) | Playable demo games built with IF (Kontor, Duskhollow, Batavia, Neon Rain, Rabenstein, Visual Novel, Shadow of Eldermere) |
+| [**if-ai**](https://github.com/davidseegert/if-ai) | Optional zero-dependency AI intent-resolution sidecar for native `if-lang` hosts |
+| [**if-vscode**](https://github.com/davidseegert/if-vscode) | VS Code extension with syntax highlighting and bundled `if-lsp` language server |
+| [**if-zed**](https://github.com/davidseegert/if-zed) | Zed editor extension with tree-sitter grammar and syntax highlighting |
+| [**if-skills**](https://github.com/davidseegert/if-skills) | Agent / LLM skills for authoring `.if` games and contributing to the engine |
+| [**if-website**](https://github.com/davidseegert/if-website) | Documentation website ([if-lang.org](https://if-lang.org/)) |

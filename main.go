@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strings"
 	"time"
 )
 
@@ -49,7 +50,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	}
 
 	if *showVersion {
-		fmt.Fprintf(stdout, "if-ai %s (protocol %d)\n", Version, SupportedProtocol)
+		fmt.Fprintf(stdout, "if-ai %s (protocol %d)\n", strings.TrimPrefix(Version, "v"), SupportedProtocol)
 		return ExitOK
 	}
 

@@ -1,0 +1,99 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Run tests
+        run: go test ./...
+
+      - name: Cross-compile and package release archives
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+
+          LDFLAGS="-s -w -X main.Version=${VERSION}"
+
+          # Format: "os arch label [goarm]"
+          TARGETS=(
+            "darwin  arm64   darwin-arm64"
+            "darwin  amd64   darwin-amd64"
+            "windows amd64   windows-amd64"
+            "windows arm64   windows-arm64"
+            "linux   amd64   linux-amd64"
+            "linux   arm64   linux-arm64"
+            "freebsd amd64   freebsd-amd64"
+            "freebsd arm64   freebsd-arm64"
+            "linux   arm     linux-armv7 7"
+            "linux   riscv64 linux-riscv64"
+            "linux   386     linux-386"
+            "windows 386     windows-386"
+            "openbsd amd64   openbsd-amd64"
+            "netbsd  amd64   netbsd-amd64"
+            "linux   ppc64le linux-ppc64le"
+            "linux   s390x   linux-s390x"
+            "linux   loong64 linux-loong64"
+            "linux   mips64  linux-mips64"
+          )
+
+          for entry in "${TARGETS[@]}"; do
+            read -r GOOS GOARCH LABEL GOARM_VAL <<< "$entry"
+            EXT=""
+            if [ "$GOOS" = "windows" ]; then
+              EXT=".exe"
+            fi
+
+            STAGE="dist/stage/if-ai-${LABEL}"
+            rm -rf "$STAGE"
+            mkdir -p "$STAGE"
+
+            echo "Building ${LABEL} (${VERSION})..."
+            export CGO_ENABLED=0 GOOS GOARCH
+            if [ -n "${GOARM_VAL:-}" ]; then
+              export GOARM="$GOARM_VAL"
+            else
+              unset GOARM
+            fi
+
+            go build -ldflags="$LDFLAGS" -o "${STAGE}/if-ai${EXT}" .
+            cp README.md ai.if "$STAGE/"
+            if [ -f LICENSE ]; then cp LICENSE "$STAGE/"; fi
+
+            if [ "$GOOS" = "windows" ]; then
+              (cd dist/stage && zip -qr "../if-ai-${LABEL}.zip" "if-ai-${LABEL}")
+            else
+              tar -czf "dist/if-ai-${LABEL}.tar.gz" -C dist/stage "if-ai-${LABEL}"
+            fi
+            rm -rf "$STAGE"
+          done
+
+          rm -rf dist/stage
+          (cd dist && sha256sum if-ai-*.tar.gz if-ai-*.zip > SHA256SUMS.txt)
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            dist/if-ai-*.tar.gz \
+            dist/if-ai-*.zip \
+            dist/SHA256SUMS.txt \
+            --title "if-ai ${GITHUB_REF_NAME}" \
+            --generate-notes
