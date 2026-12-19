@@ -1,3 +1,3 @@
-module seegert.org/if-ai
+module github.com/davidseegert/if-ai
 
 go 1.23
