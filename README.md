@@ -56,6 +56,10 @@ $ model "llama3.2"
 - **`stdout`:** single-line `.if` command (e.g. `@merchant!sell 3 apple for 50`) or empty / `NONE` for no match.
 - **Exit codes:** `0` ok/no-match, `1` internal error, `2` bad request / unsupported protocol, `3` config/credentials error, `4` provider error, `5` timeout (`stderr` carries human-readable diagnostics).
 
+## License
+
+`if-ai` is licensed under the [Mozilla Public License 2.0](LICENSE) (MPL-2.0). Modifications to `if-ai` source files must remain open source under MPL-2.0.
+
 ## Ecosystem
 
 | Repository | Description |
